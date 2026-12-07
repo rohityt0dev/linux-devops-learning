@@ -1,136 +1,147 @@
-🧱 Linux Firewall
+# 🧱 Linux Firewall
 
-📌 Overview
+## 📌 Overview
 
-A firewall controls network traffic entering or leaving a system.
+A **Linux Firewall** is a security mechanism that controls incoming and outgoing network traffic based on predefined rules.
 
-Common Linux firewall tools:
+It helps protect Linux systems by allowing authorized network connections and blocking unwanted traffic.
 
-UFW
-firewalld
-nftables
-iptables
+### Common Linux Firewall Tools
 
-The exact tool depends on the Linux distribution.
+| Tool | Description |
+|---|---|
+| UFW | Uncomplicated Firewall, commonly used in Ubuntu |
+| firewalld | Dynamic firewall management tool, commonly used in RHEL, CentOS, and Fedora |
+| nftables | Modern Linux packet filtering framework |
+| iptables | Traditional Linux firewall management tool |
 
-🔥 UFW
+---
 
-Check status:
+## 🔥 1. UFW (Uncomplicated Firewall)
 
+UFW is a beginner-friendly firewall management tool commonly available on Ubuntu and Debian-based systems.
+
+### Check Firewall Status
+
+```bash
 sudo ufw status
+```
 
-Enable:
+Detailed status:
 
+```bash
+sudo ufw status verbose
+```
+
+### Enable Firewall
+
+```bash
 sudo ufw enable
+```
+
+### Disable Firewall
+
+```bash
+sudo ufw disable
+```
+
+### Allow Specific Ports
 
 Allow SSH:
 
+```bash
 sudo ufw allow 22/tcp
+```
 
 Allow HTTP:
 
+```bash
 sudo ufw allow 80/tcp
+```
 
 Allow HTTPS:
 
+```bash
 sudo ufw allow 443/tcp
+```
 
-Deny a port:
+### Deny a Port
 
+Block Telnet:
+
+```bash
 sudo ufw deny 23/tcp
+```
 
-Delete a rule:
+### Delete a Firewall Rule
 
+```bash
 sudo ufw delete allow 80/tcp
+```
 
-🔥 firewalld
+### List Numbered Rules
 
-Check status:
+```bash
+sudo ufw status numbered
+```
 
+### Delete a Rule Using Its Number
+
+```bash
+sudo ufw delete 2
+```
+
+---
+
+## 🔥 2. firewalld
+
+`firewalld` is a firewall management service used in Red Hat-based Linux distributions.
+
+It supports dynamic firewall rules and network zones.
+
+### Check Firewall Status
+
+```bash
 sudo firewall-cmd --state
+```
 
-List active rules:
+### Start Firewall Service
 
+```bash
+sudo systemctl start firewalld
+```
+
+### Enable Firewall at Boot
+
+```bash
+sudo systemctl enable firewalld
+```
+
+### Check Active Rules
+
+```bash
 sudo firewall-cmd --list-all
+```
 
-Allow SSH:
+### Allow SSH Service
 
+```bash
 sudo firewall-cmd --permanent --add-service=ssh
+```
 
-Allow HTTP:
+### Allow HTTP Service
 
+```bash
 sudo firewall-cmd --permanent --add-service=http
+```
 
-Reload:
+### Allow HTTPS Service
 
-sudo firewall-cmd --reload
+```bash
+sudo firewall-cmd --permanent --add-service=https
+```
 
-Remove service:
+### Reload Firewall
 
-sudo firewall-cmd --permanent --remove-service=http
-
-🔍 Check Listening Ports
-
-ss -tuln
-
-With process information:
-
-sudo ss -tulpn
-
-🔐 Firewall Principle
-
-Allow only required traffic.
-
-Required
-   ↓
-Allow
-
-Not required
-   ↓
-Block
-
-🧪 Lab
-
-Check firewall status.
-
-Allow SSH.
-
-Allow HTTP.
-
-List rules.
-
-Remove HTTP.
-
-Verify the final configuration.
-
-🎤 Interview Questions
-
-What is a firewall?
-
-What is UFW?
-
-What is firewalld?
-
-What is the difference between firewall and application?
-
-How do you check listening ports?
-
-How do you allow SSH?
-
-Why should unnecessary ports be closed?
-
-✅ Checklist
-
-Understand firewall purpose
-
-Use UFW
-
-Use firewalld
-
-Allow ports
-
-Remove rules
-
-Check listening ports
-
-Apply least-access principles
+```bash
+sudo
