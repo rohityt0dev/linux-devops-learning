@@ -1,133 +1,311 @@
-🔑 SSH Security
+# Linux SSH Security
 
-📌 Overview
+## 📌 Overview
 
-SSH provides secure remote access to Linux systems.
+SSH stands for **Secure Shell**.
+
+SSH is a network protocol that provides secure remote access to Linux systems.
+
+It uses encryption to protect communication between a client and a server.
 
 Default SSH port:
 
+```text
 22
+```
 
-Check SSH service:
+## 🔍 Check SSH Service
 
-systemctl status ssh
+On Ubuntu and Debian:
 
-On some distributions:
+```bash
+sudo systemctl status ssh
+```
 
-systemctl status sshd
+On many RHEL-based distributions:
 
-🔍 Check SSH Configuration
+```bash
+sudo systemctl status sshd
+```
 
-Main configuration file:
+Start SSH service:
 
+```bash
+sudo systemctl start ssh
+```
+
+Enable SSH at boot:
+
+```bash
+sudo systemctl enable ssh
+```
+
+Use `sshd` instead of `ssh` where that is the service name.
+
+## 🔍 SSH Configuration
+
+The main SSH server configuration file is:
+
+```text
 /etc/ssh/sshd_config
+```
 
 View configuration:
 
+```bash
 sudo cat /etc/ssh/sshd_config
+```
 
-Edit:
+Edit configuration:
 
+```bash
 sudo vim /etc/ssh/sshd_config
+```
 
-After changes, validate:
+Validate configuration:
 
+```bash
 sudo sshd -t
+```
 
-Restart SSH:
+If there is no output, the configuration syntax is valid.
 
+Restart SSH after making changes:
+
+```bash
 sudo systemctl restart ssh
+```
 
-🔐 SSH Key Authentication
+On systems using the `sshd` service:
 
-Generate a key:
+```bash
+sudo systemctl restart sshd
+```
 
-ssh-keygen
+## 🔐 SSH Key Authentication
+
+SSH key authentication allows users to connect to remote systems without entering their account password each time.
+
+It uses two keys:
+
+| Key | Purpose |
+|---|---|
+| Private key | Kept secret on the client |
+| Public key | Installed on the remote server |
+
+### Step 1: Generate SSH Key
+
+```bash
+ssh-keygen -t ed25519
+```
+
+### Step 2: Check Generated Keys
+
+```bash
+ls -l ~/.ssh/
+```
 
 Common files:
 
-~/.ssh/id_ed25519
-~/.ssh/id_ed25519.pub
+```text
+id_ed25519
+id_ed25519.pub
+```
 
-Copy public key:
+- `id_ed25519` = Private key
+- `id_ed25519.pub` = Public key
 
+Never share your private key.
+
+### Step 3: Copy Public Key
+
+```bash
 ssh-copy-id user@server
+```
 
-Connect:
+This command installs your public key on the remote server.
 
+### Step 4: Connect to Remote Server
+
+```bash
 ssh user@server
+```
 
-🔒 Basic SSH Hardening
+## 🔒 Basic SSH Hardening
+
+SSH hardening helps protect Linux servers from unauthorized remote access.
+
+Edit:
+
+```bash
+sudo vim /etc/ssh/sshd_config
+```
 
 Important settings:
 
+### Disable Root Login
+
+```text
 PermitRootLogin no
+```
+
+This prevents direct root login through SSH.
+
+### Disable Password Authentication
+
+```text
 PasswordAuthentication no
+```
 
-Only disable password authentication after confirming key-based login works.
+This disables SSH password authentication.
 
-After modifying SSH configuration:
+Only disable password authentication after confirming that key-based login works.
 
+### Restrict Allowed Users
+
+Example:
+
+```text
+AllowUsers admin
+```
+
+This restricts SSH access to the specified account.
+
+### Change Default SSH Port (Optional)
+
+Example:
+
+```text
+Port 2222
+```
+
+Changing the SSH port is not a replacement for proper authentication and access controls.
+
+Before changing it, allow the new port through your firewall and any network security rules.
+
+## 🔍 Validate SSH Configuration
+
+After modifying the configuration:
+
+```bash
 sudo sshd -t
+```
 
-Then:
+If validation succeeds, reload or restart the SSH service.
 
-sudo systemctl restart ssh
+```bash
+sudo systemctl reload ssh
+```
 
-🔍 Check SSH Connections
+On systems using `sshd`:
 
-ss -tnp | grep :22
+```bash
+sudo systemctl reload sshd
+```
+
+Keep an existing administrative session open and test a second connection before closing it.
+
+## 🔍 Check SSH Connections
+
+View established TCP connections:
+
+```bash
+sudo ss -tnp | grep ':22'
+```
 
 View login history:
 
+```bash
 last
+```
 
-View failed login attempts:
+View SSH logs on Ubuntu:
 
+```bash
 sudo journalctl -u ssh
+```
 
-🧪 Lab
+On RHEL-based systems:
 
-Create an SSH key.
+```bash
+sudo journalctl -u sshd
+```
 
-Configure key-based authentication.
+## 🧪 Practical Lab
 
-Test login.
+### Step 1: Check SSH Service
 
-Check SSH logs.
+```bash
+sudo systemctl status ssh
+```
 
-Test configuration using sshd -t.
+### Step 2: Generate SSH Key
 
-🎤 Interview Questions
+```bash
+ssh-keygen -t ed25519
+```
 
-What is SSH?
+### Step 3: Copy Public Key
 
-What port does SSH use?
+```bash
+ssh-copy-id user@server
+```
 
-What is SSH key authentication?
+### Step 4: Test SSH Login
 
-Where is SSH server configuration stored?
+```bash
+ssh user@server
+```
 
-Difference between private and public keys?
+### Step 5: Validate SSH Configuration
 
-Why should root SSH login generally be disabled?
+```bash
+sudo sshd -t
+```
 
-How do you validate SSH configuration?
+### Step 6: Check SSH Logs
 
-How do you troubleshoot SSH login problems?
+```bash
+sudo journalctl -u ssh
+```
 
-✅ Checklist
+Use `sshd` instead of `ssh` on distributions with that service name.
 
-Understand SSH
+## ⚠️ SSH Security Best Practices
 
-Generate SSH keys
+- Prefer SSH key-based authentication.
+- Protect private SSH keys.
+- Disable direct root login where appropriate.
+- Restrict access to trusted users.
+- Use a firewall to restrict SSH access.
+- Keep OpenSSH updated.
+- Monitor authentication logs.
+- Validate configuration before restarting SSH.
+- Keep an alternative administrative session available during remote changes.
 
-Use key authentication
+## 🎤 Interview Questions
 
-Understand sshd_config
+1. What is SSH?
+2. What port does SSH use by default?
+3. What is SSH key authentication?
+4. Where is SSH server configuration stored?
+5. Difference between private and public keys?
+6. Why should root SSH login generally be disabled?
+7. How do you validate SSH configuration?
+8. How do you troubleshoot SSH login problems?
+9. What is ssh-keygen?
+10. What is the purpose of ssh-copy-id?
+11. How do you check SSH service status?
+12. How do you check SSH logs?
 
-Validate SSH configuration
+## ✅ Checklist
 
-Check SSH logs
-
-Understand SSH hardening
+- [ ] Understand SSH
+- [ ] Understand SSH client and server
+- [ ] Generate SSH keys
+- [ ] Understand private and public keys
+- [ ] Use key-based authentication
+- [ ] Understand sshd_config
+- [ ] Validate SSH configuration
+- [ ] Check SSH logs
+- [ ] Understand SSH hardening

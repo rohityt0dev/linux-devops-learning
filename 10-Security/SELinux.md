@@ -1,158 +1,214 @@
-🛡️ SELinux
+# Linux SELinux
 
-📌 Overview
+## 📌 Overview
 
-SELinux stands for:
-
-Security-Enhanced Linux
+SELinux stands for **Security-Enhanced Linux**.
 
 SELinux provides an additional security layer using Mandatory Access Control (MAC).
 
 Traditional Linux permissions use:
 
-Owner
-Group
-Others
+- Owner
+- Group
+- Others
 
-SELinux adds security policies on top of these permissions.
+SELinux adds security policies on top of these permissions to control access to files, processes, and system resources.
 
-🔍 Check SELinux Status
+## 🔍 Check SELinux Status
 
+Check current SELinux mode:
+
+```bash
 getenforce
+```
 
-Possible results:
+Check detailed status:
 
-Enforcing
-Permissive
-Disabled
-
-Detailed status:
-
+```bash
 sestatus
+```
 
-🔐 SELinux Modes
+Possible modes:
 
-Enforcing
+- Enforcing
+- Permissive
+- Disabled
 
-SELinux policy is enforced.
+## 🔐 SELinux Modes
 
-Enforcing
+### 1. Enforcing
 
-Permissive
+SELinux policies are enforced.
 
-Policy violations are logged but not blocked.
+Unauthorized actions are blocked and logged.
 
-Permissive
+### 2. Permissive
 
-Disabled
+SELinux policies are not enforced, but policy violations are logged.
+
+This mode is useful for troubleshooting.
+
+### 3. Disabled
 
 SELinux is disabled.
 
-Disabled
+SELinux security policies are not active.
 
-🔧 Change Mode Temporarily
+## 🔧 Change Mode Temporarily
 
-Set permissive:
+Set permissive mode:
 
+```bash
 sudo setenforce 0
+```
 
-Set enforcing:
+Set enforcing mode:
 
+```bash
 sudo setenforce 1
+```
 
-Check:
+Check current mode:
 
+```bash
 getenforce
+```
 
-These changes are generally temporary and may not persist after reboot.
+These changes are temporary and generally do not persist after reboot.
 
-🔍 SELinux Context
+## 🔍 SELinux Context
 
-View contexts:
+SELinux uses security contexts to determine whether access is allowed.
 
+View file contexts:
+
+```bash
 ls -Z
+```
 
 Example:
 
--rw-r--r-- user user system_u:object_r:...
+```text
+system_u:object_r:httpd_sys_content_t:s0
+```
 
-The SELinux context provides additional security information.
+Common context components:
 
-🔎 Search SELinux Denials
+| Component | Meaning |
+|---|---|
+| user | SELinux user |
+| role | SELinux role |
+| type | SELinux type |
+| level | Security level |
 
-On systems using the SELinux audit logs:
+The SELinux type is particularly important in many standard SELinux policies.
 
+## 🔎 Search SELinux Denials
+
+SELinux denials can help identify why an application cannot access a resource.
+
+Search recent AVC denials:
+
+```bash
 sudo ausearch -m AVC -ts recent
+```
 
-You can also inspect audit logs:
+Check audit service logs:
 
-sudo journalctl
+```bash
+sudo journalctl -u auditd
+```
 
-🧪 Lab
+Availability of audit tools and logs depends on the distribution and configuration.
 
-Check:
+## 🧪 Practical Lab
 
+### Step 1: Check SELinux Mode
+
+```bash
 getenforce
+```
+
+### Step 2: Check Detailed Status
+
+```bash
 sestatus
+```
 
-Then:
+### Step 3: View File Contexts
 
+```bash
 ls -Z
+```
 
-If SELinux is enabled, inspect recent AVC denials:
+### Step 4: Check Recent AVC Denials
 
+```bash
 sudo ausearch -m AVC -ts recent
+```
 
-⚠️ Important
+### Step 5: Return to Enforcing Mode
+
+If SELinux is currently in permissive mode and you are authorized to change it:
+
+```bash
+sudo setenforce 1
+```
+
+Verify:
+
+```bash
+getenforce
+```
+
+## ⚠️ Important Points
 
 Do not disable SELinux simply because an application is having problems.
 
-First investigate:
+Investigate the issue step by step:
 
+```text
 Application
-    ↓
-Permissions
-    ↓
-SELinux context
-    ↓
-SELinux policy
-    ↓
-Audit logs
+     |
+     v
+Linux Permissions
+     |
+     v
+SELinux Context
+     |
+     v
+SELinux Policy
+     |
+     v
+Audit Logs
+```
 
-🎤 Interview Questions
+SELinux should remain enabled and enforcing where supported and appropriate.
 
-What is SELinux?
+## 🎤 Interview Questions
 
-What does MAC mean?
+1. What is SELinux?
+2. What does MAC mean?
+3. What are the three SELinux modes?
+4. Difference between enforcing and permissive?
+5. How do you check SELinux status?
+6. What does getenforce do?
+7. What does sestatus do?
+8. What does ls -Z show?
+9. What is an AVC denial?
+10. Why should SELinux not be disabled immediately?
 
-What are SELinux modes?
+## ✅ Checklist
 
-Difference between enforcing and permissive?
+- [ ] Understand SELinux
+- [ ] Understand Mandatory Access Control
+- [ ] Know three SELinux modes
+- [ ] Use getenforce
+- [ ] Use sestatus
+- [ ] Understand SELinux contexts
+- [ ] Check AVC denials
+- [ ] Understand basic SELinux troubleshooting
 
-How do you check SELinux status?
+## 🚀 Next Topic
 
-What does getenforce do?
-
-What does sestatus do?
-
-What does ls -Z show?
-
-What is an AVC denial?
-
-Why should SELinux not be disabled immediately?
-
-✅ Checklist
-
-Understand SELinux
-
-Understand MAC
-
-Know three SELinux modes
-
-Use getenforce
-
-Use sestatus
-
-Understand SELinux contexts
-
-Check AVC denials
+**SSH Security**
