@@ -48,13 +48,7 @@ After completing this topic, you should understand:
 - Environment variables
 - Exporting variables
 - Read-only variables
-- User input
-- Quoting
-- Arrays
-- Special variables
-- Default values
-- Variable expansion
-- Practical AWS examples
+
 
 ---
 
@@ -263,24 +257,6 @@ echo "$AGE"
 echo "$PORT"
 ```
 
-Bash treats these as shell values; arithmetic operations use arithmetic syntax.
-
-Example:
-
-```bash
-A=10
-B=20
-
-SUM=$((A + B))
-
-echo "$SUM"
-```
-
-Output:
-
-```text
-30
-```
 ---
 
 # 8. Environment Variables
@@ -396,63 +372,5 @@ Check a command:
 ```bash
 command -v ls
 ```
-
----
-
-# 12. Exporting Variables
-
-A normal shell variable belongs to the current shell.
-
-Example:
-
-```bash
-NAME="Rohit"
-```
-
-A child process does not automatically receive every shell variable.
-
-To export it:
-
-```bash
-export NAME
-```
-
-Or create and export it in one command:
-
-```bash
-export NAME="Rohit"
-```
-
-Check:
-
-```bash
-echo "$NAME"
-```
-
----
-
-# 13. Parent and Child Shell
-
-Consider:
-
-```text
-Current Shell
-     │
-     └── Child Process
-```
-
-Normal variable:
-
-```bash
-NAME="Rohit"
-```
-
-Exported variable:
-
-```bash
-export NAME="Rohit"
-```
-
-Exported variables are inherited by child processes.
 
 ---
